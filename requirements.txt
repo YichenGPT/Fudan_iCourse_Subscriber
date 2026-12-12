@@ -11,3 +11,4 @@ rapidocr-onnxruntime
 imagehash
 qrcode[pil]
 playwright>=1.51,<2
+cairosvg
