@@ -53,10 +53,19 @@ jobs:
       - name: Install official login browser
         run: python -m playwright install --with-deps chromium
 
-      - name: Install ffmpeg
+      - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg libcairo2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install local math renderer
+        run: npm ci --omit=dev
 
 
       - name: Cache ASR models
@@ -176,6 +185,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           StuId: ${{ secrets.STUID }}
           UISPsw: ${{ secrets.UISPSW }}
+          UIS_TOTP_SECRET: ${{ secrets.UIS_TOTP_SECRET }}
           COURSE_IDS: ${{ inputs.course_ids }}
           RETRANSCRIBE_DATE: ${{ inputs.lecture_date }}
           SUMMARY_ONLY: ${{ inputs.regenerate_summary_only && '1' || '' }}
@@ -299,3 +309,10 @@ jobs:
           git commit -q -m "chore: update encrypted database (sharded v2)"
           git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
           git push --force origin data
+
+  request-cleanup:
+    needs: run
+    if: ${{ always() }}
+    permissions:
+      actions: write
+    uses: ./.github/workflows/request-cleanup.yml
